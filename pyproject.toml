@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tokrate"
-version = "0.1.0"
+version = "0.1.1"
 description = "Benchmark a local, OpenAI-compatible LLM endpoint: time-to-first-token, tokens/sec, and throughput under concurrency. Pure standard library."
 readme = "README.md"
 requires-python = ">=3.9"
