@@ -53,11 +53,16 @@ def _connection(parts, timeout):
 
 def one_request(url: str, payload: dict, headers: dict, timeout: float) -> Result:
     """Send one streaming completion and time it."""
-    parts = urlsplit(url)
-    path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
-    body = json.dumps(payload)
-    conn = _connection(parts, timeout)
     start = time.perf_counter()
+    try:
+        parts = urlsplit(url)
+        if parts.scheme not in ("http", "https") or not parts.hostname:
+            return Result(ok=False, error=f"invalid URL: {url!r}", total=time.perf_counter() - start)
+        path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
+        body = json.dumps(payload)
+        conn = _connection(parts, timeout)
+    except (OSError, ValueError, TypeError, http.client.HTTPException) as err:
+        return Result(ok=False, error=str(err) or type(err).__name__, total=time.perf_counter() - start)
     try:
         conn.request("POST", path, body=body, headers={**headers, "content-type": "application/json", "accept": "text/event-stream"})
         resp = conn.getresponse()
@@ -79,11 +84,21 @@ def one_request(url: str, payload: dict, headers: dict, timeout: float) -> Resul
                 obj = json.loads(data)
             except json.JSONDecodeError:
                 continue
+            if not isinstance(obj, dict):
+                continue
             usage = obj.get("usage")
-            if usage and usage.get("completion_tokens") is not None:
+            if isinstance(usage, dict) and usage.get("completion_tokens") is not None:
                 tokens = usage["completion_tokens"]
-            for choice in obj.get("choices") or []:
-                content = (choice.get("delta") or {}).get("content")
+            choices = obj.get("choices")
+            if not isinstance(choices, list):
+                continue
+            for choice in choices:
+                if not isinstance(choice, dict):
+                    continue
+                delta = choice.get("delta")
+                if not isinstance(delta, dict):
+                    continue
+                content = delta.get("content")
                 if content:
                     if ttft is None:
                         ttft = time.perf_counter() - start

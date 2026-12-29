@@ -61,10 +61,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     headers = {}
     if args.api_key_env:
         key = os.environ.get(args.api_key_env)
-        if key:
-            headers["authorization"] = f"Bearer {key}"
-        else:
+        if not key:
             print(f"tokrate: ${args.api_key_env} is not set", file=sys.stderr)
+            return 2
+        headers["authorization"] = f"Bearer {key}"
 
     summary = run(
         args.url,

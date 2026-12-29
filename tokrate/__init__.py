@@ -11,6 +11,6 @@ Pure standard library — it streams the responses itself and times them.
 
 from .bench import Result, Summary, one_request, run
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = ["run", "one_request", "Result", "Summary", "__version__"]
