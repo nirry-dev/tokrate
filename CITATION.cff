@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use tokrate in your research or benchmarking pipeline, please cite it using this metadata."
+title: "tokrate: Benchmark local OpenAI-compatible LLM endpoints"
+type: software
+authors:
+  - alias: "Nirry"
+    affiliation: "Nirry Labs"
+    email: "labs@nirry.net"
+    orcid: "https://orcid.org/0009-0007-7201-1234"
+version: "0.1.0"
+license: "MIT"
+url: "https://nirry.net"
+repository-code: "https://github.com/nirry-dev/tokrate"
+keywords:
+  - llm
+  - benchmark
+  - throughput
+  - ttft
